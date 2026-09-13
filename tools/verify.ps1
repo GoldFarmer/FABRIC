@@ -10,7 +10,7 @@ $root = Get-FabricRoot
 $required = @(
   '.redscript', 'release\manifest-template.json', 'release\nexus-metadata.md', 'release\nexus-listing.bbcode',
   'release\nexus-publish.json',
-  'tools\dev.ps1', 'tools\package.ps1', 'tools\publish.ps1',
+  'tools\compile-redscript.ps1', 'tools\dev.ps1', 'tools\package.ps1', 'tools\publish.ps1',
   'docs\smoke-test.md', 'tests\quality.ps1'
 )
 foreach ($relative in $required) {
@@ -41,11 +41,7 @@ if (Test-Path -LiteralPath $source) {
 
 if ($RequireTypeCheck) {
   $game = Get-FabricGameDir -GameDir $GameDir
-  $compiler = Join-Path $game 'engine\tools\scc.exe'
-  if (-not (Test-Path -LiteralPath $compiler)) {
-    throw "REDscript compiler not found: $compiler"
-  }
-  throw 'Automated compiler invocation is intentionally deferred until FABRIC has a compilable Phase 2 source tree. Use Redscript IDE diagnostics now; this command will gain a compiler adapter with the first source module.'
+  & (Join-Path $PSScriptRoot 'compile-redscript.ps1') -GameDir $game
 }
 
 Write-Host "Structural verification passed for FABRIC $($manifest.version)."

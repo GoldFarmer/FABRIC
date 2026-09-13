@@ -85,9 +85,9 @@ Kiro steering files providing navigable reference documentation for all 7 mods u
   Add repository-owned PowerShell entry points for `dev`, `verify`, `package`, and `smoke`. Document their inputs, outputs, required external tools, and exit-code behavior. Keep all local machine settings out of source control.  
   *Files: `tools/*.ps1`, `README.md`*
 
-- [ ] **1.5.2 – Configure REDscript editor/type-check integration**  
-  Project-level `.redscript` configuration and structural verification are in place. Wire compiler/LSP diagnostics into `verify` after the first compilable Phase 2 module exists; this requires a local REDscript IDE/compiler-capable setup.  
-  *Files: `.redscript`, `tools/verify.ps1`*
+- [x] **1.5.2 – Configure REDscript compiler integration**
+  REDscript compiler integration validates the complete installed script environment before game launch. The isolated preflight cache is seeded from the installed modded baseline and explicitly includes every RED4ext plugin declaration, so native dependency APIs resolve as they do at startup. `dev` compiles after deployment by default; `verify -RequireTypeCheck` runs the same preflight on demand.
+  *Files: `.redscript`, `tools/compile-redscript.ps1`, `tools/dev.ps1`, `tools/verify.ps1`*
 
 - [x] **1.5.3 – Implement development install**
   Implement `dev` to install unbundled `.reds` sources into the configured game directory under FABRIC's runtime path. In Debug, create the root-level shared logging declarations only when absent; in Release, remove that exact declarations file for a clean no-logging-declarations test. Resolve the game path from a developer-local environment variable or ignored local config; never commit an absolute game path. Confirm the command refuses unsafe or missing targets.

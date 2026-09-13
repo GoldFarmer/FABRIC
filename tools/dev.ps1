@@ -2,7 +2,8 @@
 param(
   [string]$GameDir,
   [ValidateSet('Debug', 'Release')]
-  [string]$BuildFlavor = 'Debug'
+  [string]$BuildFlavor = 'Debug',
+  [switch]$SkipRedscriptCompile
 )
 
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -40,4 +41,8 @@ if ($BuildFlavor -eq 'Release' -and (Test-Path -LiteralPath $loggingDeclarations
     Remove-Item -LiteralPath $loggingDeclarations -Force
     Write-Host "Removed shared logging declarations at $loggingDeclarations for the release installation."
   }
+}
+
+if (-not $SkipRedscriptCompile -and $PSCmdlet.ShouldProcess($game, 'Run isolated REDscript compiler preflight')) {
+  & (Join-Path $PSScriptRoot 'compile-redscript.ps1') -GameDir $game
 }
