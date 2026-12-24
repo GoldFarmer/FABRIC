@@ -38,11 +38,15 @@ public abstract class FabricUsageMarkerPresenter {
       FabricUsageMarkerPresenter.SetCount(controller, 0);
       return;
     }
-    FabricUsageMarkerPresenter.RefreshOwnedCard(controller, itemData);
+    if IsDefined(itemData) {
+      FabricUsageMarkerPresenter.Refresh(controller, itemData.GetID(), true);
+    } else {
+      FabricUsageMarkerPresenter.SetCount(controller, 0);
+    }
   }
 
   /**
-   * Refreshes an owned backpack or storage card using its host binding as presentation scope.
+   * Refreshes a bound card using the active wardrobe scope to select its identity policy.
    * @param controller The host item-card controller.
    * @param itemData The bound item, or null for a recycled card.
    * @return None.
@@ -50,8 +54,10 @@ public abstract class FabricUsageMarkerPresenter {
    */
   public static func RefreshOwnedCard(controller: ref<InventoryItemDisplayController>,
     itemData: ref<UIInventoryItem>) -> Void {
+    let service = FabricService.Get();
     if IsDefined(itemData) {
-      FabricUsageMarkerPresenter.Refresh(controller, itemData.GetID(), false);
+      FabricUsageMarkerPresenter.Refresh(controller, itemData.GetID(),
+        IsDefined(service) && service.IsWardrobeUiActive());
     } else {
       FabricUsageMarkerPresenter.SetCount(controller, 0);
     }

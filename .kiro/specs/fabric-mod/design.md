@@ -36,7 +36,7 @@ the transient scope used to distinguish wardrobe card presentation from other va
 **State**
 
 ```redscript
-// Exact owned-item index for Wardrobe and player Inventory.
+// Exact owned-item index for player Inventory.
 let itemIndex: HashMap<ItemID, HashSet<CName>>;
 
 // Catalog index for Virtual Atelier, which exposes an item record rather than an owned instance.
@@ -44,7 +44,7 @@ let recordIndex: HashMap<TweakDBID, HashSet<CName>>;
 
 ```
 
-`ItemID` is the canonical association identity for owned Wardrobe and player Inventory cards. `TweakDBID` is a secondary catalog identity used only when Virtual Atelier exposes a synthetic store item rather than an owned instance. FABRIC performs full rebuilds only and does not retain per-outfit snapshots between rebuilds.
+`ItemID` is the association identity for player Inventory cards. `TweakDBID` is the record identity used for Wardrobe and Virtual Atelier cards. FABRIC performs full rebuilds only and does not retain per-outfit snapshots between rebuilds.
 
 **Public API**
 
@@ -78,7 +78,7 @@ Direct REDscript annotation interception of the script-defined `EquipmentEx.Outf
 
 The selected refresh mechanism is event-driven; polling is not allowed. FABRIC wraps the base-game `GenericMessageNotification.Close(result)`, calls the original once, then performs a full rebuild only when the actual result is `Confirm` and the popup's localized title/message match Equipment-EX's Save Outfit or Delete Outfit keys. This runs after Equipment-EX persistence. No incremental cache path is retained because this boundary supplies no reliable per-outfit mutation payload.
 
-The selected item-card refresh boundaries are the base-game `InventoryItemDisplayController.NewUpdateEquipped(UIInventoryItem)`, `NewRefreshUI(UIInventoryItem)`, and `RefreshUI()` methods. Equipment-EX uses the first for its visible virtual-grid cards; the player Inventory uses the second; both query the exact `ItemID` index. Virtual Atelier's data-backed cards use `RefreshUI()`, resolve their ID from `InventoryItemData.GetGameItemData(this.m_itemData).GetID()`, and query the record index. Wardrobe markers are gated by the `WardrobeUIGameController` lifecycle. Player Inventory markers are instead scoped by the Inventory card's own `NewRefreshUI` binding because the host inventory controller may uninitialize while the Backpack view remains active. Each FABRIC marker is created once after the original item-card initialization completes, then its visibility is reset during each supported card-refresh path. Standard tooltips query the exact index; catalog tooltips query the record index. This does not annotate any Equipment-EX or Virtual Atelier scripted UI class.
+The selected item-card refresh boundaries are the base-game `InventoryItemDisplayController.NewUpdateEquipped(UIInventoryItem)`, `NewRefreshUI(UIInventoryItem)`, and `RefreshUI()` methods. Equipment-EX uses the first for its visible virtual-grid cards, which query the record index; player Inventory uses the second and queries the exact `ItemID` index. Virtual Atelier's data-backed cards use `RefreshUI()`, resolve their ID from `InventoryItemData.GetGameItemData(this.m_itemData).GetID()`, and query the record index. Wardrobe markers are gated by the `WardrobeUIGameController` lifecycle. Player Inventory markers are instead scoped by the Inventory card's own `NewRefreshUI` binding because the host inventory controller may uninitialize while the Backpack view remains active. Each FABRIC marker is created once after the original item-card initialization completes, then its visibility is reset during each supported card-refresh path. Wardrobe and catalog tooltips query the record index; other standard tooltips query the exact index. This does not annotate any Equipment-EX or Virtual Atelier scripted UI class.
 
 ### External mod compatibility context
 
@@ -214,7 +214,7 @@ Vanilla item-tooltip update boundary(itemID)
 
 ## Duplicate Item Handling
 
-Equipment-EX `OutfitPart` stores a complete `ItemID`, which FABRIC retains in snapshots and an exact association index. Wardrobe and player Inventory indicators use this complete identity, so distinct owned instances of one record can differ. Virtual Atelier indicators use `TweakDBID` because catalog cards do not represent a specific owned instance.
+Equipment-EX `OutfitPart` stores a complete `ItemID`, which FABRIC retains in its exact association index. Player Inventory indicators use this complete identity, so distinct owned instances of one record can differ. Wardrobe and Virtual Atelier indicators use `TweakDBID` to match the item record; Wardrobe records remain stable across WEAVE sync reconstruction.
 
 WEAVE sync can restore an `ItemID` from its record. This remains compatible with FABRIC's Virtual Atelier catalog index.
 

@@ -20,6 +20,8 @@ Optional:
 
 Virtual Atelier is supported through shared vanilla item-card and tooltip paths, but is not a dependency. Cyber Engine Tweaks, Red Hot Tools, Red CLI, and WolvenKit are developer or ecosystem tools, not FABRIC runtime dependencies.
 
+Wardrobe and Virtual Atelier indicators match clothing records, so same-record copies share outfit associations. Backpack and stash use exact item IDs. WEAVE sync can reconstruct outfit IDs, so an owned item may not match a synchronized outfit reference in those views.
+
 ## Developer setup
 
 Set a local PowerShell environment variable to the Cyberpunk 2077 game root; do not commit an absolute game path.

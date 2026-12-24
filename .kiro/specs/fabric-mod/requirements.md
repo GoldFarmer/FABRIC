@@ -16,12 +16,13 @@ FABRIC answers one core player question: **which clothing items are connected to
 ### 1 – Usage Markers
 
 **Requirement 1.1**  
-WHEN a player opens the Wardrobe or player Inventory (including Backpack and storage)  
-THEN only a clothing item whose complete `ItemID` is referenced by one or more saved outfits SHALL display FABRIC's small upper-left marker with a numeric count of associated outfits. WHEN a player opens a Virtual Atelier store  
+WHEN a player opens the Wardrobe
+THEN a clothing item SHALL display FABRIC's marker and outfit count when its `TweakDBID` matches a saved outfit part. WHEN a player opens player Inventory (including Backpack and storage)
+THEN only a clothing item whose complete `ItemID` is referenced by one or more saved outfits SHALL display the marker. WHEN a player opens a Virtual Atelier store
 THEN a catalog item SHALL display the marker when its `TweakDBID` record matches any complete `ItemID` referenced by one or more saved outfits.
 
 **Requirement 1.2**  
-WHEN an owned item's complete `ItemID` is referenced by zero saved outfits, or a catalog item's `TweakDBID` matches no referenced item record  
+WHEN an Inventory item's complete `ItemID` is referenced by zero saved outfits, or a Wardrobe or catalog item's `TweakDBID` matches no referenced item record
 THEN no marker SHALL be shown for that item.
 
 **Requirement 1.3**  
@@ -43,8 +44,8 @@ THEN FABRIC SHALL compile and run with its shipped default marker style and with
 ### 2 – Outfit Tooltip
 
 **Requirement 2.1**  
-WHEN a player hovers an owned Wardrobe or Inventory clothing item with a normal tooltip  
-THEN that tooltip SHALL include an **Outfits (N):** section, where `N` is the number of listed outfits that reference its complete `ItemID`. WHEN the tooltip represents a Virtual Atelier catalog item
+WHEN a player hovers an Inventory clothing item with a normal tooltip
+THEN that tooltip SHALL include an **Outfits (N):** section, where `N` is the number of listed outfits that reference its complete `ItemID`. WHEN the tooltip represents a Wardrobe item or Virtual Atelier catalog item
 THEN the section SHALL list outfits that reference any complete `ItemID` with the same `TweakDBID`.
 
 **Requirement 2.2**  
@@ -67,7 +68,7 @@ FABRIC SHALL provide a UI-independent backend service exposing at minimum:
 - `GetAssociatedOutfitNamesByRecord(itemID) -> Array<String>`
 
 **Requirement 3.2**  
-The backend SHALL maintain a primary exact index of shape `ItemID -> Set<CName>` and a secondary catalog index of shape `TweakDBID -> Set<CName>`. Wardrobe and player Inventory queries SHALL use the exact index. Virtual Atelier catalog queries SHALL resolve their supplied `ItemID` with `ItemID.GetTDBID()` and use the secondary index. Complete `ItemID` values SHALL be compared after hash-bucket lookup so a hash collision cannot become an identity match.
+The backend SHALL maintain a primary exact index of shape `ItemID -> Set<CName>` and a secondary record index of shape `TweakDBID -> Set<CName>`. Player Inventory queries SHALL use the exact index. Wardrobe and Virtual Atelier queries SHALL resolve their supplied `ItemID` with `ItemID.GetTDBID()` and use the record index. Complete `ItemID` values SHALL be compared after hash-bucket lookup so a hash collision cannot become an identity match.
 
 **Requirement 3.3**  
 The backend SHALL not retain outfit snapshots or expose an incremental mutation API. The selected supported mutation boundary provides no reliable per-outfit payload, so every supported reconciliation replaces both indexes with one authoritative full rebuild.
@@ -105,7 +106,7 @@ FABRIC SHALL use an event-driven refresh strategy and SHALL NOT poll `OutfitSyst
 ### 5 – Duplicate Item Handling
 
 **Requirement 5.1 – Exact owned-item presentation identity**  
-Equipment-EX outfit parts store complete `ItemID` values. IF two owned cards resolve to the same `TweakDBID` but have different complete `ItemID` values, THEN FABRIC SHALL present an outfit association only on the exact referenced owned item. Virtual Atelier catalog presentation SHALL use the shared `TweakDBID` record association.
+Equipment-EX outfit parts store complete `ItemID` values. IF two Inventory cards resolve to the same `TweakDBID` but have different complete `ItemID` values, THEN FABRIC SHALL present an outfit association only on the exact referenced owned item. Wardrobe and Virtual Atelier presentation SHALL use the shared `TweakDBID` record association.
 
 **Requirement 5.2 – Rebuild precision**  
 FABRIC SHALL preserve the complete `ItemID` values supplied by Equipment-EX while building its exact index. A WEAVE sync restore that uses `ItemID.FromTDBID(tweakID)` SHALL remain compatible with Virtual Atelier presentation because its catalog index is record-keyed.
@@ -187,7 +188,7 @@ The following constraints are derived from the authoritative dependency and lang
 `EquipmentEx.OutfitSystem` is the sole outfit authority. Enumerate with `GetOutfits()`, retrieve with `GetOutfitParts(name)`, use persistent `CName` names and `NameToString(name)` for display, and process `array<ref<OutfitPart>>` values.
 
 **Requirement 9.2 – Item identity**  
-Equipment-EX `OutfitPart` stores `ItemID`. FABRIC uses complete `ItemID` identity for Wardrobe, Backpack, storage, and their standard tooltips. It resolves `ItemID.GetTDBID()` only for Virtual Atelier catalog cards and catalog tooltips, where an owned instance is unavailable.
+Equipment-EX `OutfitPart` stores `ItemID`. FABRIC uses complete `ItemID` identity for Backpack, storage, and their standard tooltips. Wardrobe and Virtual Atelier cards and tooltips use `ItemID.GetTDBID()` to match the item record.
 
 **Requirement 9.3 – Events and hooks**  
 Direct REDscript annotations cannot target the script-defined `EquipmentEx.OutfitSystem` in this runtime. FABRIC therefore requires an event-driven refresh boundary that does not directly wrap Equipment-EX methods; polling is excluded.

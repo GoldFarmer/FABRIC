@@ -4,13 +4,14 @@ This record evaluates the current Kiro requirements, design, and implemented beh
 
 ## Outcome
 
-**Pass — release package built, deployed, and tested in game.** The only compatibility constraint
-is documented: WEAVE JSON synchronization has no public completion event, so FABRIC cannot
-immediately reconcile cache state after that external operation.
+**Release candidate — package built; Wardrobe and Virtual Atelier changes tested in game.** The
+release package itself and the configuration without WEAVE have not been tested in game. WEAVE
+JSON synchronization has no public completion event, so FABRIC cannot immediately reconcile cache
+state after that external operation; exact Inventory IDs may also differ after sync.
 
 | Area | Acceptance criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| Association identity | Owned Wardrobe and Backpack cards use complete `ItemID` identity; catalog cards use `TweakDBID` record identity. | Pass | In-game validation confirmed that only the saved owned instance is marked while the corresponding Virtual Atelier catalog item remains discoverable. |
+| Association identity | Wardrobe and catalog cards use `TweakDBID` record identity; Backpack and stash use complete `ItemID` identity. | Partial | Wardrobe and Virtual Atelier marker and tooltip behavior were confirmed in-game with WEAVE; the revised behavior without WEAVE and exact Inventory matching after WEAVE sync have not been retested. |
 | Cache correctness | Full rebuilds produce exact-item and record-level associations, reject invalid identities, validate each rebuilt outfit against both indexes, and retry once on inconsistency. | Pass | `FabricService` coordinates `FabricOutfitReader` and `FabricUsageIndex` through full rebuilds only; normal game testing completed successfully. |
 | Lifecycle refresh | The cache performs a full rebuild after player attachment and after confirmed Wardrobe save or delete actions. | Pass | In-game testing confirmed accurate counts following save/delete confirmation and popup closure. |
 | Wardrobe indicators | Associated Wardrobe cards show a marker and unused or unbound cards do not retain a prior marker. | Pass | Card refresh clears persistent virtualized-widget state before an absent item can be displayed. |

@@ -14,9 +14,10 @@ When your wardrobe reaches hundreds of pieces and dozens of saved looks, it beco
 
 [list]
 [*][b]Outfit markers[/b] — See immediately when an item is used by one or more saved outfits.
-[*][b]Usage count[/b] — The marker displays the number of outfits associated with that exact item.
+[*][b]Usage count[/b] — The marker displays the number of outfits associated with the item.
 [*][b]Tooltip intelligence[/b] — Hover an item to see an [b]Outfits (N):[/b] list of every saved look that references it.
-[*][b]Precise duplicate handling[/b] — Wardrobe, Backpack, and stash views mark only the actual owned item instance used by an outfit.
+[*][b]Wardrobe matching[/b] — Wardrobe cards match outfit items by clothing record, so indicators survive changes to item instance IDs. Same-record copies share the indicator.
+[*][b]Inventory matching[/b] — Backpack and stash use exact item IDs. WEAVE sync can reconstruct outfit IDs, so those views may not match an owned instance after sync.
 [*][b]Virtual Atelier awareness[/b] — Store cards recognize matching clothing records, even when the store does not expose an owned item instance.
 [*][b]Configurable presentation[/b] — With Mod Settings installed, choose the marker icon, color, and card corner.
 [*][b]Lightweight by design[/b] — FABRIC uses a cached association index; it does not scan every outfit while cards are rendering.

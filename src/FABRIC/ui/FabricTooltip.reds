@@ -84,7 +84,7 @@ public class FabricOutfitUsageTooltip extends inkFlex {
    *
    * @param root The host tooltip root used for lazy attachment.
    * @param itemID The exact or catalog item identity to query.
-   * @param useRecordLookup True for catalog data; false for owned item data.
+   * @param useRecordLookup True for wardrobe or catalog data; false for exact owned item data.
    * @return None.
    * @errors Missing cache data, names, or attachment target hides the FABRIC section.
    */
@@ -226,13 +226,16 @@ protected cb func OnInitialize() -> Bool {
 public func SetData(tooltipData: ref<ATooltipData>) -> Void {
   wrappedMethod(tooltipData);
 
+  let service = FabricService.Get();
+
   if !IsDefined(this.m_fabricOutfitUsage) {
     return;
   }
 
   if IsDefined(tooltipData as UIInventoryItemTooltipWrapper) {
     this.m_fabricOutfitUsage.Update(
-      this.m_root, (tooltipData as UIInventoryItemTooltipWrapper).m_data.GetID(), false);
+      this.m_root, (tooltipData as UIInventoryItemTooltipWrapper).m_data.GetID(),
+      IsDefined(service) && service.IsWardrobeUiActive());
   } else {
     if IsDefined(tooltipData as InventoryTooltipData) {
       this.m_fabricOutfitUsage.Update(
